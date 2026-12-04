@@ -14,9 +14,9 @@ See [the release notes](docs/releases/1.0.1-更新说明.md).
 
 ## Project tracking
 
-Version 1.0.0, including running scale adjustments and the DeepSeek shortcuts,
-was pushed as `c90a6ea`. Input permission/live-input and browser reuse acceptance
-remain pending; pushing the implementation does not mark them as passed.
+Version 1.0.1, including the revised bubble dialogue,
+was pushed as `5288799`. Input permission/live-input and browser reuse acceptance
+remain pending.
 See the [documentation index](docs/README.md), [current status](docs/STATUS.md),
 [task tracker](docs/TRACKER.md) and [acceptance plan](docs/ACCEPTANCE.md).
 
