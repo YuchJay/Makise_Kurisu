@@ -3,13 +3,14 @@
 Native macOS pixel companion. Requires an Apple Silicon Mac running macOS 13+
 and Command Line Tools for rebuilding.
 
-Current version: **1.0.0**. A DeepSeek shortcut in the hover card,
+Current version: **1.0.1**. Bubble dialogue follows the user's December 4 revision.
+A DeepSeek shortcut in the hover card,
 utility panel and menus reuses existing
 tabs in supported default browsers. Both running cycles retain the 3% reduction.
 Input monitoring lives in a separate, fixed-path
 app that ordinary companion builds reuse. First-time permission is guided from
 one action, with automatic connection after the system confirmation.
-See [the release notes](docs/releases/1.0.0-更新说明.md).
+See [the release notes](docs/releases/1.0.1-更新说明.md).
 
 ## Project tracking
 

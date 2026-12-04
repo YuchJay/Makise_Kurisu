@@ -84,7 +84,7 @@ final class DeepSeekLauncher: ObservableObject {
                     self.isOpening = false
                     // Dispatching a URL is not proof that the site loaded or
                     // that the user is signed in.
-                    self.onFeedback?("入口给你打开了。得到答案以后，也记得自己判断。")
+                    self.onFeedback?("入口给你打开了。不过AI可不是万能的！")
                 }
             }
         }
