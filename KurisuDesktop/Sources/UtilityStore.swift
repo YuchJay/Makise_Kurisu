@@ -39,6 +39,12 @@ struct SpeechRequest {
     var isReminder = false
 }
 
+enum AwakeSession {
+    case inactive
+    case timed(Date)
+    case indefinite
+}
+
 /// Owns utility data and timers; no dependency on input-monitoring permission.
 final class UtilityStore: ObservableObject {
     @Published var notes: [QuickNote] = []
@@ -83,7 +89,7 @@ final class UtilityStore: ObservableObject {
     @Published var todaySeconds: Double = 0
     @Published var reminderDue = false
     @Published var breakUntil: Date?
-    @Published var awakeUntil: Date?
+    @Published private(set) var awakeSession: AwakeSession = .inactive
     @Published var keepDisplayAwake = false
     @Published var now = Date()
     var onSpeech: ((SpeechRequest) -> Void)?
@@ -228,6 +234,10 @@ final class UtilityStore: ObservableObject {
             "awakeEnd": [
                 "时间到了，恢复系统休眠设置。你的事情收尾了吗？",
                 "约定的时间到了……要继续的话，先看看自己撑不撑得住吧。"
+            ],
+            "awakeForever": [
+                "电脑可以保持唤醒，人可没有这个开关。明白？",
+                "好，我看着。忙完记得结束，可别让我一直加班。"
             ],
             "awakeStop": [
                 "结束了，恢复正常休眠设置。哼，还算知道适可而止。",
@@ -434,23 +444,37 @@ final class UtilityStore: ObservableObject {
         }
     }
 
-    func startAwake(minutes: Int) {
+    func startAwake(minutes: Int?) {
         var newID: IOPMAssertionID = 0
         let type = keepDisplayAwake ? "PreventUserIdleDisplaySleep" : "PreventUserIdleSystemSleep"
         let result = IOPMAssertionCreateWithName(type as CFString, IOPMAssertionLevel(kIOPMAssertionLevelOn),
-                                               "Kurisu 临时保持唤醒" as CFString, &newID)
+                                               "Kurisu 保持唤醒" as CFString, &newID)
         guard result == kIOReturnSuccess else {
             error = "系统未能开启保持唤醒（\(result)），请重试。"; say("error"); return
         }
         releaseAssertion()
-        assertion = newID; awakeUntil = Date().addingTimeInterval(Double(minutes)*60)
-        say("awake", suffix: "本次 \(minutes) 分钟。")
+        assertion = newID
+        if let minutes {
+            awakeSession = .timed(Date().addingTimeInterval(Double(minutes)*60))
+            say("awake", suffix: "本次 \(minutes) 分钟。")
+        } else {
+            awakeSession = .indefinite
+            say("awakeForever", suffix: "持续到手动结束或退出应用。")
+        }
     }
     private func releaseAssertion() {
         if assertion != 0 { IOPMAssertionRelease(assertion); assertion = 0 }
+        awakeSession = .inactive
     }
     func stopAwake() {
-        releaseAssertion(); awakeUntil = nil; say("awakeStop")
+        releaseAssertion(); say("awakeStop")
+    }
+    var awakeStatus: String? {
+        switch awakeSession {
+        case .inactive: return nil
+        case .timed(let end): return "保持唤醒 · 剩余 \(remaining(end))"
+        case .indefinite: return "始终唤醒 · 不休眠"
+        }
     }
     func beginBreak() {
         breakUntil = Date().addingTimeInterval(restMinutes*60)
@@ -474,7 +498,7 @@ final class UtilityStore: ObservableObject {
     var hoverSummary: String {
         if reminderDue { return "该休息了 · 点击处理" }
         if let breakUntil { return "休息中 · \(remaining(breakUntil))" }
-        if let awakeUntil { return "保持唤醒 · 剩余 \(remaining(awakeUntil))" }
+        if let awakeStatus { return awakeStatus }
         if !shelf.isEmpty { return "替你保管着 \(shelf.count) 项 · 点击取用" }
         return "便签 · 暂存 · 剪贴板 · 专注"
     }
@@ -486,8 +510,8 @@ final class UtilityStore: ObservableObject {
         if !Calendar.current.isDate(day, inSameDayAs: now) {
             day = Calendar.current.startOfDay(for: now); todaySeconds = 0; save()
         }
-        if let end = awakeUntil, now >= end {
-            releaseAssertion(); awakeUntil = nil; say("awakeEnd")
+        if case .timed(let end) = awakeSession, now >= end {
+            releaseAssertion(); say("awakeEnd")
         }
         if let end = breakUntil, now >= end { finishBreak() }
         sampleClipboard()

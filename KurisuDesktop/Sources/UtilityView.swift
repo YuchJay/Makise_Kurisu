@@ -14,7 +14,7 @@ private final class UtilityDraft: ObservableObject {
     @Published var search = ""
     @Published var editing: UUID?
     @Published var editText = ""
-    @Published var awakeMinutes = 30
+    @Published var awakeMinutes: Int? = 30
     @Published var dropTarget = false
 }
 
@@ -237,24 +237,29 @@ struct UtilityView: View {
     private var focus: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Text("临时保持唤醒").font(.headline)
-                if let end = store.awakeUntil {
+                Text("保持唤醒").font(.headline)
+                if let status = store.awakeStatus {
                     HStack {
-                        Text("剩余 \(store.remaining(end))").monospacedDigit()
+                        Text(status).monospacedDigit()
                         Spacer()
                         Button("立即结束") { store.stopAwake() }
+                    }
+                    if case .indefinite = store.awakeSession {
+                        Text("持续到手动结束或退出应用。").font(.caption).foregroundStyle(UtilityTheme.muted)
                     }
                     Text("结束后恢复系统原有的休眠安排。").font(.caption).foregroundStyle(UtilityTheme.muted)
                 } else {
                     Picker("持续时间", selection: $editor.awakeMinutes) {
-                        Text("15 分钟").tag(15); Text("30 分钟").tag(30)
-                        Text("1 小时").tag(60); Text("2 小时").tag(120)
+                        Text("15 分钟").tag(Int?.some(15)); Text("30 分钟").tag(Int?.some(30))
+                        Text("1 小时").tag(Int?.some(60)); Text("2 小时").tag(Int?.some(120))
+                        Text("始终唤醒，不休眠").tag(Int?.none)
                     }
                     Toggle("同时保持屏幕亮着", isOn: $store.keepDisplayAwake)
                     HStack {
                         Button("开始保持唤醒") { store.startAwake(minutes: editor.awakeMinutes) }
                             .buttonStyle(.borderedProminent)
-                        Text("本次生效").font(.caption).foregroundStyle(UtilityTheme.muted)
+                        Text(editor.awakeMinutes == nil ? "直到手动结束或退出" : "本次生效")
+                            .font(.caption).foregroundStyle(UtilityTheme.muted)
                     }
                 }
                 Divider()

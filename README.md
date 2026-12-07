@@ -3,14 +3,15 @@
 Native macOS pixel companion. Requires an Apple Silicon Mac running macOS 13+
 and Command Line Tools for rebuilding.
 
-Current version: **1.0.1**. Bubble dialogue follows the user's December 4 revision.
+Current version: **1.0.2**. Focus tools now offer indefinite wakefulness until
+manually stopped or the app quits. Bubble dialogue follows the user's December 4 revision.
 A DeepSeek shortcut in the hover card,
 utility panel and menus reuses existing
 tabs in supported default browsers. Both running cycles retain the 3% reduction.
 Input monitoring lives in a separate, fixed-path
 app that ordinary companion builds reuse. First-time permission is guided from
 one action, with automatic connection after the system confirmation.
-See [the release notes](docs/releases/1.0.1-更新说明.md).
+See [the release notes](docs/releases/1.0.2-更新说明.md).
 
 ## Project tracking
 
@@ -149,8 +150,10 @@ bubbles dismiss or suppress the hover card. The panel contains four tabs:
   the shelf or delete entries. Recording can be paused, and the list cleared.
   Secure-input mode and standard confidential/transient markers are skipped;
   unmarked sensitive text is not automatically classified.
-- 专注: keep the system awake for 15/30/60/120 minutes, optionally keep the
-  display awake too, or stop early. The assertion expires or is released on exit.
+- 专注: keep the system awake for 15/30/60/120 minutes, or select
+  “始终唤醒，不休眠” until manually stopped or the app quits.
+  Optionally keep the display awake too. The assertion is released on stop,
+  expiry or exit.
   Explicit sleep and closing the laptop are not overridden.
 
 Rest reminders estimate interactive screen usage while the application is running.

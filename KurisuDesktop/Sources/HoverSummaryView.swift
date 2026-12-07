@@ -77,7 +77,6 @@ struct HoverSummaryView: View {
         return "本轮约 \(Int(store.continuousSeconds/60)) 分钟 · 约 \(minutes) 分钟后休息"
     }
     private var awakeStatus: String {
-        if let end = store.awakeUntil { return "保持唤醒 · 剩余 \(store.remaining(end))" }
-        return "保持唤醒未开启"
+        store.awakeStatus ?? "保持唤醒未开启"
     }
 }
