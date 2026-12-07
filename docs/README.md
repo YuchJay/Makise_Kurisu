@@ -1,7 +1,7 @@
 # Kurisu Desktop · 项目文档
 
 文档基线：**2026-12-07 · 1.0.2（build 22）新增始终唤醒选项**。
-1.0.1 已随 `5288799` 通过 proxy 推送至 `origin/main`。
+1.0.2 已随 `a1ad08d` 通过 proxy 推送至 `origin/main`。
 
 ## 从这里开始
 

@@ -15,8 +15,8 @@ See [the release notes](docs/releases/1.0.2-更新说明.md).
 
 ## Project tracking
 
-Version 1.0.1, including the revised bubble dialogue,
-was pushed as `5288799`. Input permission/live-input and browser reuse acceptance
+Version 1.0.2, including indefinite wakefulness,
+was pushed as `a1ad08d`. Input permission/live-input and browser reuse acceptance
 remain pending.
 See the [documentation index](docs/README.md), [current status](docs/STATUS.md),
 [task tracker](docs/TRACKER.md) and [acceptance plan](docs/ACCEPTANCE.md).
